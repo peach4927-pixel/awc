@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b3d91">
+<title>Airflow Re-Test · SMF · AWC – AEC Trade Center</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: light;
+  --blue-900:#0a2f6e; --blue-800:#0b3d91; --blue-600:#1f63c6; --blue-500:#257de0; --blue-100:#e7f0fc; --blue-50:#f3f8fe;
+  --ink:#16202e; --ink-2:#4d5b6e; --ink-3:#7a8798; --line:#d9e2ee; --bg:#f4f7fb; --white:#fff;
+  --st-under:#c62828; --st-under-bg:#fdecec;
+  --st-ok:#1b7f35;    --st-ok-bg:#e7f6ec;
+  --st-over:#d96a00;  --st-over-bg:#fff1e3;
+  --st-na:#6b7686;    --st-na-bg:#eef1f5;
+  --series-old:#00b894; --series-new:#257de0; --series-np:#16202e;
+  --r:12px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Sarabun","Noto Sans Thai","Leelawadee UI",system-ui,sans-serif;font-size:16px;line-height:1.45;-webkit-text-size-adjust:100%}
+button,input,textarea,select{font:inherit;color:inherit}
+.num{font-variant-numeric:tabular-nums}
+
+/* ---------- header ---------- */
+header.app{position:sticky;top:0;z-index:30;background:linear-gradient(135deg,var(--blue-900),var(--blue-800));color:#fff;padding:10px 14px calc(0px);box-shadow:0 2px 10px rgba(10,47,110,.25)}
+.brand{display:flex;align-items:center;gap:12px;max-width:1200px;margin:0 auto}
+.logo-box{width:46px;height:46px;flex:0 0 46px;border-radius:10px;background:#fff;display:grid;place-items:center;overflow:hidden}
+.logo-box img{max-width:100%;max-height:100%;object-fit:contain}
+.brand h1{margin:0;font-size:16px;line-height:1.25;font-weight:700}
+.brand .sub{font-size:12.5px;opacity:.85}
+nav.tabs{display:flex;gap:4px;max-width:1200px;margin:8px auto 0;overflow-x:auto}
+nav.tabs button{flex:1;border:0;background:transparent;color:#cfe0ff;padding:9px 10px 10px;border-bottom:3px solid transparent;font-weight:600;white-space:nowrap;cursor:pointer}
+nav.tabs button[aria-selected="true"]{color:#fff;border-bottom-color:#fff}
+
+main{max-width:1200px;margin:0 auto;padding:14px 12px 90px}
+.card{background:var(--white);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
+.card h2{font-size:16px;margin:0 0 10px;color:var(--blue-800)}
+.card h3{font-size:14.5px;margin:14px 0 8px;color:var(--blue-800)}
+.notice{background:var(--blue-50);border:1px solid #c9dcf6;border-left:4px solid var(--blue-600);border-radius:10px;padding:10px 12px;font-size:13.5px;color:#22344f;margin-bottom:12px}
+.notice b{color:var(--blue-800)}
+.muted{color:var(--ink-3);font-size:13px}
+
+/* ---------- status chip ---------- */
+.chip{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.chip::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.st-under{color:var(--st-under);background:var(--st-under-bg)}
+.st-ok{color:var(--st-ok);background:var(--st-ok-bg)}
+.st-over{color:var(--st-over);background:var(--st-over-bg)}
+.st-na{color:var(--st-na);background:var(--st-na-bg)}
+.chip.st-under::before{content:"▼";background:none;width:auto;height:auto;font-size:9px}
+.chip.st-ok::before{content:"✓";background:none;width:auto;height:auto;font-size:11px}
+.chip.st-over::before{content:"▲";background:none;width:auto;height:auto;font-size:9px}
+.chip.st-na::before{content:"…";background:none;width:auto;height:auto;font-size:11px}
+
+/* ---------- filters ---------- */
+.filters{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px}
+.filters button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font-size:14px;white-space:nowrap;cursor:pointer}
+.filters button[aria-pressed="true"]{background:var(--blue-800);border-color:var(--blue-800);color:#fff}
+
+/* ---------- unit list ---------- */
+.unit-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
+.unit{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-left:5px solid var(--st-na);border-radius:var(--r);padding:11px 12px;cursor:pointer}
+.unit.s-under{border-left-color:var(--st-under)} .unit.s-ok{border-left-color:var(--st-ok)} .unit.s-over{border-left-color:var(--st-over)}
+.unit .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.unit .code{font-weight:700;font-size:17px;color:var(--blue-900)}
+.unit .meta{font-size:13px;color:var(--ink-2);margin-top:4px}
+.unit .vals{display:flex;gap:14px;margin-top:6px;font-size:13.5px}
+.unit .vals b{font-size:15px}
+.bldg-head{margin:16px 2px 8px;font-weight:700;color:var(--blue-800);display:flex;justify-content:space-between;align-items:baseline}
+.bldg-head span{font-weight:400;font-size:13px;color:var(--ink-3)}
+
+/* ---------- form sheet ---------- */
+.sheet{position:fixed;inset:0;z-index:50;background:var(--bg);overflow-y:auto;display:none}
+.sheet.open{display:block}
+.sheet-bar{position:sticky;top:0;z-index:5;background:var(--blue-800);color:#fff;display:flex;align-items:center;gap:8px;padding:10px 10px;padding-top:max(10px,env(safe-area-inset-top))}
+.sheet-bar .ttl{flex:1;font-weight:700;font-size:17px;text-align:center}
+.icon-btn{border:0;background:rgba(255,255,255,.14);color:#fff;border-radius:10px;min-width:44px;height:40px;padding:0 10px;font-size:15px;cursor:pointer}
+.sheet-body{max-width:760px;margin:0 auto;padding:12px 12px 120px}
+.design-tbl{width:100%;border-collapse:collapse;font-size:14px}
+.design-tbl td{padding:5px 0;border-bottom:1px dashed var(--line)}
+.design-tbl td:last-child{text-align:right;font-weight:600}
+.pending{color:var(--st-over);font-weight:600}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fgrid .full{grid-column:1/-1}
+.field label{display:block;font-size:13px;color:var(--ink-2);margin-bottom:4px;font-weight:600}
+.field input,.field textarea{width:100%;border:1px solid #c5d1e0;border-radius:10px;padding:11px 12px;background:#fff;font-size:16px;min-height:46px}
+.field textarea{min-height:80px;resize:vertical}
+.field input:focus,.field textarea:focus{outline:3px solid #b9d3f5;border-color:var(--blue-600)}
+.field .hint{font-size:12px;color:var(--ink-3);margin-top:3px}
+.field input.invalid{border-color:var(--st-under);background:#fff8f8}
+.btn{border:1px solid var(--blue-600);background:#fff;color:var(--blue-800);border-radius:10px;padding:9px 14px;font-weight:600;cursor:pointer;min-height:42px}
+.btn.primary{background:var(--blue-800);border-color:var(--blue-800);color:#fff}
+.btn.small{padding:5px 10px;min-height:34px;font-size:13.5px}
+.btn.danger{border-color:var(--st-under);color:var(--st-under)}
+.row-btns{display:flex;flex-wrap:wrap;gap:8px}
+
+.results{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.res{background:var(--blue-50);border:1px solid #d6e5f8;border-radius:10px;padding:8px 10px}
+.res .k{font-size:12px;color:var(--ink-2)}
+.res .v{font-size:18px;font-weight:700;color:var(--blue-900)}
+.res .v small{font-size:12px;font-weight:400;color:var(--ink-2)}
+.res.wide{grid-column:1/-1}
+.res.na .v{color:var(--ink-3);font-size:14px;font-weight:600}
+.status-big{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;border-radius:10px;padding:10px 12px;font-weight:700}
+.missing{font-size:12.5px;color:var(--ink-3);grid-column:1/-1}
+
+.photos{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.ph{border:1.5px dashed #b6c6dc;border-radius:10px;background:#fff;aspect-ratio:4/3;position:relative;display:grid;place-items:center;overflow:hidden;cursor:pointer;text-align:center;font-size:13px;color:var(--ink-2)}
+.ph img{width:100%;height:100%;object-fit:cover}
+.ph .cap{position:absolute;left:0;right:0;bottom:0;background:rgba(10,47,110,.78);color:#fff;font-size:12px;padding:3px 6px}
+.ph .del{position:absolute;top:6px;right:6px;border:0;border-radius:8px;background:rgba(198,40,40,.9);color:#fff;padding:3px 8px;font-size:12px;cursor:pointer}
+.seg-tbl{width:100%;border-collapse:collapse;font-size:14px}
+.seg-tbl th{font-size:12px;color:var(--ink-2);text-align:left;padding:4px}
+.seg-tbl td{padding:3px}
+.seg-tbl input{width:100%;border:1px solid #c5d1e0;border-radius:8px;padding:8px;min-height:40px;font-size:15px}
+
+.save-ind{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:6px 14px;border-radius:999px;font-size:13px;opacity:0;transition:opacity .25s;z-index:80;pointer-events:none}
+.save-ind.show{opacity:.92}
+
+/* ---------- report ---------- */
+.rep-head{display:flex;gap:14px;align-items:center;border-bottom:3px solid var(--blue-800);padding-bottom:10px;margin-bottom:12px}
+.rep-head .logo-box{width:64px;height:64px;flex-basis:64px;border:1px solid var(--line)}
+.rep-head h2{margin:0;font-size:19px;color:var(--blue-900)}
+.rep-head .sub{font-size:13.5px;color:var(--ink-2)}
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:4px 16px;font-size:13.5px;margin-bottom:10px}
+.kv b{color:var(--blue-900)}
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:10px}
+table.rep{border-collapse:collapse;width:100%;font-size:13px;min-width:1100px}
+table.rep th{background:var(--blue-800);color:#fff;font-weight:600;padding:7px 6px;text-align:center;vertical-align:bottom;position:sticky;top:0}
+table.rep td{padding:6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+table.rep td.l{text-align:left}
+table.rep td.c{text-align:center}
+table.rep tr:nth-child(even) td{background:#f7faff}
+table.rep tr.sum td{background:var(--blue-100);font-weight:700}
+td.na{color:var(--ink-3)}
+.pos{color:var(--st-ok)} .neg{color:var(--st-under)}
+.bsum{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.bcard{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff}
+.bcard h4{margin:0 0 6px;color:var(--blue-800);font-size:15px}
+.bcard .line{display:flex;justify-content:space-between;font-size:13.5px;padding:2px 0}
+.bcard .chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--ink-2);margin-bottom:6px}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:5px;vertical-align:middle}
+.legend i.tick{width:3px;height:14px;border-radius:1px;background:var(--series-np)}
+.chart-wrap{position:relative}
+.chart-wrap svg{display:block;width:100%;height:auto}
+.tip{position:absolute;pointer-events:none;background:#fff;border:1px solid var(--line);box-shadow:0 4px 16px rgba(0,0,0,.14);border-radius:10px;padding:8px 10px;font-size:13px;display:none;min-width:190px;z-index:5}
+.tip .t{font-weight:700;color:var(--blue-900);margin-bottom:3px}
+.tip .r{display:flex;justify-content:space-between;gap:12px}
+.tip .sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.photo-appx{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.photo-appx figure{margin:0;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#fff}
+.photo-appx img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.photo-appx figcaption{font-size:11px;padding:2px 5px;color:var(--ink-2)}
+.appx-unit{break-inside:avoid;margin-bottom:10px}
+.appx-unit h4{margin:6px 0;font-size:14px;color:var(--blue-800)}
+.sign{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:28px;font-size:13px;text-align:center}
+.sign div{border-top:1px solid var(--ink-3);padding-top:6px}
+
+.toolbar{position:sticky;bottom:0;display:flex;flex-wrap:wrap;gap:8px;padding:10px 0}
+
+@media (max-width:520px){
+  .fgrid{grid-template-columns:1fr 1fr}
+  .results{grid-template-columns:1fr 1fr}
+  .photos{grid-template-columns:1fr 1fr}
+  .photo-appx{grid-template-columns:repeat(2,1fr)}
+  .sign{grid-template-columns:1fr}
+}
+
+/* ---------- print / PDF ---------- */
+@page{size:A4 landscape;margin:9mm}
+@media print{
+  body{background:#fff;font-size:11px}
+  header.app,.no-print,.sheet,.toolbar,.save-ind,.filters{display:none!important}
+  main{padding:0;max-width:none}
+  section[data-view]{display:none!important}
+  section[data-view="report"]{display:block!important}
+  .card{border:0;padding:0;margin-bottom:10px;break-inside:auto}
+  .tbl-wrap{overflow:visible;border:0}
+  table.rep{min-width:0;font-size:9px}
+  table.rep th{padding:4px 3px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  table.rep td{padding:3px}
+  .chip,.bcard,.rep-head,tr td,.notice{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .page-break{break-before:page}
+  .chart-wrap{break-inside:avoid}
+  .bsum{grid-template-columns:repeat(4,1fr)}
+  .photo-appx{grid-template-columns:repeat(4,1fr)}
+}
+</style>
+</head>
+<body>
+
+<header class="app">
+  <div class="brand">
+    <div class="logo-box" data-logo></div>
+    <div>
+      <h1>บันทึกผลตรวจวัดปริมาณลมใหม่ (Airflow Re-Test)</h1>
+      <div class="sub">AWC – AEC Trade Center · Smoke Exhaust Fan (SMF) 18 เครื่อง</div>
+    </div>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="record" aria-selected="true">บันทึกหน้างาน</button>
+    <button role="tab" data-tab="report" aria-selected="false">รายงาน</button>
+    <button role="tab" data-tab="settings" aria-selected="false">ตั้งค่า / ข้อมูลโครงการ</button>
+  </nav>
+</header>
+
+<main>
+  <!-- ================= RECORD ================= -->
+  <section data-view="record">
+    <div class="notice"><b>การคัดกรองเบื้องต้นเท่านั้น</b> — การวัดความเร็วลม 3 จุดต่อเครื่องใช้เพื่อคัดกรองเบื้องต้น <u>ไม่ใช่การทำ TAB</u> และไม่ใช่การรับรองสมรรถนะระบบระบายควัน</div>
+    <div class="filters" data-filter-bar></div>
+    <div data-unit-list></div>
+  </section>
+
+  <!-- ================= REPORT ================= -->
+  <section data-view="report" hidden>
+    <div class="card no-print">
+      <div class="row-btns">
+        <button class="btn primary" data-act="pdf">ส่งออก PDF (พิมพ์ / บันทึกเป็น PDF)</button>
+        <button class="btn primary" data-act="xlsx">ส่งออก Excel (.xlsx)</button>
+      </div>
+      <label class="muted" style="display:block;margin-top:8px"><input type="checkbox" data-photo-appx checked> แนบภาพถ่ายผลตรวจวัดท้ายรายงาน PDF</label>
+      <div class="muted" style="margin-top:4px">PDF: เลือก “บันทึกเป็น PDF / Save as PDF” ในหน้าต่างพิมพ์ แนะนำกระดาษ A4 แนวนอน</div>
+    </div>
+    <div data-report></div>
+  </section>
+
+  <!-- ================= SETTINGS ================= -->
+  <section data-view="settings" hidden>
+    <div class="card">
+      <h2>ข้อมูลโครงการ / การทดสอบ</h2>
+      <div class="fgrid">
+        <div class="field full"><label>โครงการ</label><input data-proj="project"></div>
+        <div class="field"><label>วันที่ตรวจวัด</label><input type="date" data-proj="date"></div>
+        <div class="field"><label>ผู้ตรวจวัด / ช่าง</label><input data-proj="inspector"></div>
+        <div class="field"><label>เครื่องมือวัด (รุ่น / S/N)</label><input data-proj="instrument"></div>
+        <div class="field"><label>วันสอบเทียบเครื่องมือ</label><input type="date" data-proj="calDate"></div>
+        <div class="field full"><label>หมายเหตุทั่วไป</label><textarea data-proj="remark"></textarea></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>สมมติฐานการคำนวณ Pressure Loss (Darcy-Weisbach)</h2>
+      <div class="notice" style="margin-bottom:10px">ค่าเริ่มต้นเป็น <b>สมมติฐาน</b> ไม่ใช่ค่าที่ตรวจวัด แก้ไขได้ตามข้อมูลจริง ผล Pressure Loss แสดงแยกจาก Actual CFM และ <b>ไม่นำไปหักลดค่า CFM</b> ที่ตรวจวัดได้</div>
+      <div class="fgrid">
+        <div class="field"><label>Friction factor, f (–)</label><input inputmode="decimal" data-asm="f"><div class="hint">ค่าเริ่มต้น 0.02 (สมมติฐาน)</div></div>
+        <div class="field"><label>ความหนาแน่นอากาศ, ρ (kg/m³)</label><input inputmode="decimal" data-asm="rho"><div class="hint">ค่าเริ่มต้น 1.204 (อากาศ ~20 °C, สมมติฐาน)</div></div>
+      </div>
+      <div class="row-btns" style="margin-top:10px"><button class="btn small" data-act="asm-reset">คืนค่าเริ่มต้น</button></div>
+    </div>
+
+    <div class="card">
+      <h2>โลโก้บริษัท</h2>
+      <p class="muted" style="margin-top:0">โลโก้ที่แสดงอยู่เป็นโลโก้ตัวอักษรชั่วคราวของ 2NP Agency — อัปโหลดไฟล์โลโก้จริงของบริษัท (PNG/SVG/JPG) เพื่อใช้ในแอปและรายงาน</p>
+      <div class="row-btns">
+        <label class="btn small">อัปโหลดโลโก้<input type="file" accept="image/*" data-logo-input hidden></label>
+        <button class="btn small danger" data-act="logo-reset">ใช้โลโก้ชั่วคราว</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>สำรอง / ย้ายข้อมูล</h2>
+      <p class="muted" style="margin-top:0">ข้อมูลบันทึกอัตโนมัติในเครื่องนี้ (เบราว์เซอร์นี้เท่านั้น) ใช้ไฟล์สำรองเพื่อย้ายข้อมูลจากโทรศัพท์ไปคอมพิวเตอร์ (รวมภาพถ่าย)</p>
+      <div class="row-btns">
+        <button class="btn small" data-act="backup">ดาวน์โหลดไฟล์สำรอง (.json)</button>
+        <label class="btn small">นำเข้าไฟล์สำรอง<input type="file" accept="application/json,.json" data-import hidden></label>
+        <button class="btn small danger" data-act="clear">ล้างข้อมูลหน้างานทั้งหมด</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>สูตรคำนวณที่ใช้</h2>
+      <div class="muted" style="font-size:13.5px;color:var(--ink-2)">
+        พื้นที่หน้าตัด A (m²) = W × H ÷ 1,000,000 (หรือกรอกพื้นที่จริงโดยตรง)<br>
+        V̄ = (V1 + V2 + V3) ÷ 3 · Q (m³/s) = A × V̄ · L/s = Q × 1,000 · m³/h = Q × 3,600<br>
+        Actual CFM = Q × 2,118.88 · % พิกัด = Actual CFM ÷ Nameplate CFM × 100 · ผลต่าง = Actual − Nameplate<br>
+        ความเร็วลมเป้าหมาย = Nameplate CFM ÷ (A × 2,118.88)<br>
+        Dh = 2WH ÷ (W + H) [m] · ΔP (Pa) = f × (L ÷ Dh) × (ρ × V̄² ÷ 2) — ท่อตรงเท่านั้น ไม่รวมข้อต่อ/ดำเปอร์/อุปกรณ์<br>
+        เกณฑ์คัดกรองภายใน: &lt; 90% ต่ำกว่าพิกัด · 90–110% อยู่ในช่วงคัดกรอง · &gt; 110% สูงกว่าพิกัด
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ================= UNIT FORM SHEET ================= -->
+<div class="sheet" data-sheet role="dialog" aria-modal="true">
+  <div class="sheet-bar">
+    <button class="icon-btn" data-act="close" aria-label="ปิด">✕</button>
+    <button class="icon-btn" data-act="prev" aria-label="เครื่องก่อนหน้า">‹</button>
+    <div class="ttl" data-sheet-title></div>
+    <button class="icon-btn" data-act="next" aria-label="เครื่องถัดไป">›</button>
+  </div>
+  <div class="sheet-body" data-sheet-body></div>
+</div>
+
+<div class="save-ind" data-save-ind>บันทึกแล้ว</div>
+
+<script>
+"use strict";
+/* =====================================================================
+   1) ข้อมูลเครื่องตามแบบ (null = รอยืนยัน — ห้ามเติมตัวเลขแทน)
+   ===================================================================== */
+const K_CFM = 2118.88;
+const UNITS = [
+  // code,   W,    H,   designLen, nameplateCFM, transition
+  ["1F4-01", 2150, 600, null, 29652],
+  ["1F4-02", 2150, 600, null, 29652],
+  ["1F4-03", null, null, null, 29652],
+  ["1F4-04", null, null, null, 29652],
+  ["1F4-05", 2100, 600, null, 29652],
+  ["1F4-06", 2100, 600, null, 29652],
+  ["2F2-01", null, null, null, 38124],
+  ["2F2-02", null, null, null, 38124],
+  ["2F3-01", 2050, 650, 8, 31770, true],
+  ["2F3-02", 2050, 650, 8, 31770, true],
+  ["2F3-03", 2050, 650, 8, 31770],
+  ["2F3-04", 2050, 650, 8, 31770],
+  ["3F2-01", 1750, 600, 16, 21180],
+  ["3F2-02", 1750, 600, 16, 21180],
+  ["3F2-03", 1750, 600, 16, 21180],
+  ["4F2-01", 1200, 550, 24, 10590],
+  ["4F2-02", 1200, 550, 24, 10590],
+  ["4F2-03", 1200, 550, 24, 10590],
+].map(([code,w,h,len,cfm,tr]) => ({
+  code, dW:w, dH:h, dArea: (w&&h) ? w*h/1e6 : null, dLen:len, np:cfm,
+  transition: !!tr, bldg: Number(code[0])
+}));
+const BY_CODE = Object.fromEntries(UNITS.map(u=>[u.code,u]));
+const DEFAULT_ASM = {f:"0.02", rho:"1.204"};
+const PHOTO_SLOTS = [["p1","จุดที่ 1"],["p2","จุดที่ 2"],["p3","จุดที่ 3"],["sp","Static Pressure"]];
+
+/* =====================================================================
+   2) STATE + STORAGE
+   ===================================================================== */
+const LS_KEY = "awc-smf-airflow-retest-v1";
+function blankUnit(u){
+  return {w:"",h:"",area:"",len: u.dLen!=null ? String(u.dLen) : "",
+          v1:"",v2:"",v3:"",loc:"",sp:"",note:"",oldCfm:"",testDate:"",
+          segs: u.transition ? [{w:"",h:"",l:""},{w:"",h:"",l:""}] : []};
+}
+function blankState(){
+  return {project:{project:"AWC – AEC Trade Center",date:"",inspector:"",instrument:"",calDate:"",remark:""},
+          asm:{...DEFAULT_ASM},
+          units:Object.fromEntries(UNITS.map(u=>[u.code,blankUnit(u)]))};
+}
+let S;
+try{ S = JSON.parse(localStorage.getItem(LS_KEY)) || blankState(); }catch(e){ S = blankState(); }
+// migrate / fill missing
+(function(){
+  const b = blankState();
+  S.project = {...b.project, ...(S.project||{})};
+  S.asm = {...b.asm, ...(S.asm||{})};
+  S.units = S.units || {};
+  for(const u of UNITS){ S.units[u.code] = {...blankUnit(u), ...(S.units[u.code]||{})}; }
+})();
+let saveT;
+function save(){
+  clearTimeout(saveT);
+  saveT = setTimeout(()=>{
+    try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); flashSaved("บันทึกแล้ว"); }
+    catch(e){ flashSaved("บันทึกไม่สำเร็จ: พื้นที่เก็บข้อมูลเต็ม"); }
+  },350);
+}
+function flashSaved(t){
+  const el = document.querySelector("[data-save-ind]"); el.textContent=t; el.classList.add("show");
+  clearTimeout(el._t); el._t = setTimeout(()=>el.classList.remove("show"),1100);
+}
+
+/* IndexedDB for photos + logo */
+const DB = (()=> {
+  let p;
+  function open(){ return p ||= new Promise((res,rej)=>{ const r=indexedDB.open("awc-smf-retest",1);
+    r.onupgradeneeded=()=>r.result.createObjectStore("files"); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }); }
+  async function tx(mode, fn){ const db=await open(); return new Promise((res,rej)=>{ const t=db.transaction("files",mode); const st=t.objectStore("files"); const out=fn(st); t.oncomplete=()=>res(out && out.result); t.onerror=()=>rej(t.error); }); }
+  return {
+    get:k=>tx("readonly",s=>s.get(k)),
+    set:(k,v)=>tx("readwrite",s=>s.put(v,k)),
+    del:k=>tx("readwrite",s=>s.delete(k)),
+    keys:()=>tx("readonly",s=>s.getAllKeys()),
+    clear:()=>tx("readwrite",s=>s.clear()),
+  };
+})();
+
+/* =====================================================================
+   3) CALCULATIONS
+   ===================================================================== */
+function num(s){ if(s===null||s===undefined) return null; const t=String(s).replace(/,/g,"").trim(); if(t==="") return null; const n=Number(t); return Number.isFinite(n)?n:null; }
+function pos(s){ const n=num(s); return n!==null && n>0 ? n : null; }
+function nonneg(s){ const n=num(s); return n!==null && n>=0 ? n : null; }
+
+function calc(code){
+  const d = BY_CODE[code], u = S.units[code];
+  const f = pos(S.asm.f), rho = pos(S.asm.rho);
+  const r = {code, d, u, missing:[]};
+  r.W = pos(u.w); r.H = pos(u.h);
+  r.areaWH = (r.W && r.H) ? r.W*r.H/1e6 : null;
+  r.areaIn = pos(u.area);
+  r.area = r.areaIn ?? r.areaWH;
+  r.areaSrc = r.areaIn!=null ? "กรอกโดยตรง" : (r.areaWH!=null ? "คำนวณจาก กว้าง×สูง" : null);
+  if(r.area==null) r.missing.push("พื้นที่หน้าตัด (กว้าง×สูง หรือกรอกพื้นที่)");
+  const vs = [u.v1,u.v2,u.v3].map(nonneg);
+  vs.forEach((v,i)=>{ if(v==null) r.missing.push(`ความเร็วลมจุดที่ ${i+1}`); });
+  r.vAvg = vs.every(v=>v!=null) ? (vs[0]+vs[1]+vs[2])/3 : null;
+  r.vMax = r.vAvg!=null ? Math.max(...vs) : null; r.vMin = r.vAvg!=null ? Math.min(...vs) : null;
+  r.vTarget = r.area!=null ? d.np/(r.area*K_CFM) : null;
+  if(r.area!=null && r.vAvg!=null){
+    r.q = r.area*r.vAvg; r.ls = r.q*1000; r.m3h = r.q*3600; r.cfm = r.q*K_CFM;
+    r.pct = r.cfm/d.np*100; r.diffNp = r.cfm - d.np;
+  }
+  r.oldCfm = pos(u.oldCfm);
+  if(r.cfm!=null && r.oldCfm!=null){ r.diffOld = r.cfm - r.oldCfm; r.diffOldPct = r.diffOld/r.oldCfm*100; }
+  r.status = r.pct==null ? "na" : (r.pct<90 ? "under" : (r.pct>110 ? "over" : "ok"));
+  r.sp = num(u.sp);
+  r.L = pos(u.len);
+
+  // ---- Pressure loss (separate from CFM; never deducted) ----
+  r.pl = null; r.plNote = "";
+  if(d.transition){
+    const segs = (u.segs||[]).map(s=>({W:pos(s.w),H:pos(s.h),L:pos(s.l)}));
+    const complete = segs.length>0 && segs.every(s=>s.W&&s.H&&s.L);
+    r.segs = segs.map(s=>{
+      if(!(s.W&&s.H&&s.L)) return {...s};
+      const Wm=s.W/1000, Hm=s.H/1000, A=Wm*Hm, Dh=2*Wm*Hm/(Wm+Hm);
+      const V = r.q!=null ? r.q/A : null;
+      const pl = (V!=null && f && rho) ? f*(s.L/Dh)*(rho*V*V/2) : null;
+      return {...s, A, Dh, V, pl};
+    });
+    if(!complete) r.plNote = "มีช่วงเปลี่ยนขนาดท่อ — รอความยาวและขนาดของแต่ละช่วง";
+    else if(r.q==null) r.plNote = "รอผลความเร็วลม/พื้นที่";
+    else if(!(f&&rho)) r.plNote = "ค่า f หรือ ρ ไม่ถูกต้อง";
+    else { r.pl = r.segs.reduce((a,s)=>a+s.pl,0); r.Ltot = r.segs.reduce((a,s)=>a+s.L,0); r.plNote = `รวม ${r.segs.length} ช่วง (V แต่ละช่วง = Q ÷ A ช่วง)`; }
+  } else {
+    if(r.W && r.H){ const Wm=r.W/1000, Hm=r.H/1000; r.Dh = 2*Wm*Hm/(Wm+Hm); }
+    if(r.Dh==null) r.plNote = "ต้องกรอกกว้างและสูงของท่อ (ใช้หา Dh)";
+    else if(r.L==null) r.plNote = "รอยืนยันความยาวท่อ";
+    else if(r.vAvg==null) r.plNote = "รอผลความเร็วลม";
+    else if(!(f&&rho)) r.plNote = "ค่า f หรือ ρ ไม่ถูกต้อง";
+    else { r.pl = f*(r.L/r.Dh)*(rho*r.vAvg*r.vAvg/2); r.plNote = "ท่อตรง (ไม่รวมข้อต่อ/อุปกรณ์)"; }
+  }
+  return r;
+}
+
+const STATUS = {
+  under:{t:"ต่ำกว่าพิกัด", c:"st-under"},
+  ok:{t:"อยู่ในช่วงคัดกรอง", c:"st-ok"},
+  over:{t:"สูงกว่าพิกัด", c:"st-over"},
+  na:{t:"รอผลตรวจวัด", c:"st-na"},
+};
+const chip = s => `<span class="chip ${STATUS[s].c}">${STATUS[s].t}</span>`;
+
+/* formatting */
+function fmt(n,dp=0){ if(n==null||!Number.isFinite(n)) return "—"; return n.toLocaleString("en-US",{minimumFractionDigits:dp,maximumFractionDigits:dp}); }
+function sgn(n,dp=0){ if(n==null) return "—"; return (n>0?"+":"")+fmt(n,dp); }
+function esc(s){ return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function dimTxt(w,h){ return (w&&h) ? `${fmt(w)}×${fmt(h)}` : "รอยืนยัน"; }
+
+/* =====================================================================
+   4) LOGO
+   ===================================================================== */
+const LOGO_PLACEHOLDER = `<svg viewBox="0 0 64 64" width="100%" height="100%" role="img" aria-label="2NP Agency">
+  <rect width="64" height="64" rx="10" fill="#0b3d91"/>
+  <text x="32" y="35" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="800" font-size="23" fill="#fff">2NP</text>
+  <rect x="12" y="41" width="40" height="2" fill="#7fb2ff"/>
+  <text x="32" y="53" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="8.5" letter-spacing="1.6" fill="#cfe0ff">AGENCY</text>
+</svg>`;
+let LOGO_URL = null;
+async function loadLogo(){ try{ LOGO_URL = await DB.get("logo") || null; }catch(e){} paintLogos(); }
+function logoHTML(){ return LOGO_URL ? `<img src="${LOGO_URL}" alt="2NP Agency">` : LOGO_PLACEHOLDER; }
+function paintLogos(){ document.querySelectorAll("[data-logo]").forEach(el=>el.innerHTML=logoHTML()); }
+
+/* =====================================================================
+   5) RECORD VIEW (list)
+   ===================================================================== */
+let FILTER = "all";
+function renderFilters(){
+  const opts = [["all","ทั้งหมด"],["1","อาคาร 1"],["2","อาคาร 2"],["3","อาคาร 3"],["4","อาคาร 4"],["na","รอผล"],["under","ต่ำกว่าพิกัด"],["over","สูงกว่าพิกัด"]];
+  document.querySelector("[data-filter-bar]").innerHTML = opts.map(([k,t])=>`<button data-filter="${k}" aria-pressed="${FILTER===k}">${t}</button>`).join("");
+}
+function renderList(){
+  const host = document.querySelector("[data-unit-list]");
+  let html = "";
+  for(const b of [1,2,3,4]){
+    let rows = UNITS.filter(u=>u.bldg===b).map(u=>calc(u.code));
+    if(/^[1-4]$/.test(FILTER) && Number(FILTER)!==b) continue;
+    if(["na","under","over"].includes(FILTER)) rows = rows.filter(r=>r.status===FILTER);
+    if(!rows.length) continue;
+    const done = rows.filter(r=>r.cfm!=null).length;
+    html += `<div class="bldg-head">อาคาร ${b}<span>ตรวจแล้ว ${done}/${rows.length} เครื่อง</span></div><div class="unit-grid">`;
+    for(const r of rows){
+      html += `<button class="unit s-${r.status}" data-open="${r.code}">
+        <div class="top"><span class="code">${r.code}</span>${chip(r.status)}</div>
+        <div class="meta">ท่อตามแบบ ${dimTxt(r.d.dW,r.d.dH)} mm · พิกัด ${fmt(r.d.np)} CFM</div>
+        <div class="vals num">
+          <div>Actual<br><b>${r.cfm!=null?fmt(r.cfm):"—"}</b> CFM</div>
+          <div>% พิกัด<br><b>${r.pct!=null?fmt(r.pct,1)+"%":"—"}</b></div>
+          <div>V̄<br><b>${r.vAvg!=null?fmt(r.vAvg,2):"—"}</b> m/s</div>
+        </div></button>`;
+    }
+    html += `</div>`;
+  }
+  host.innerHTML = html || `<div class="card muted">ไม่มีเครื่องตามตัวกรองนี้</div>`;
+}
+
+/* =====================================================================
+   6) UNIT FORM SHEET
+   ===================================================================== */
+let CUR = null;
+const ORDER = UNITS.map(u=>u.code);
+function openSheet(code){
+  CUR = code;
+  document.querySelector("[data-sheet]").classList.add("open");
+  document.body.style.overflow="hidden";
+  renderSheet();
+  document.querySelector("[data-sheet]").scrollTop = 0;
+}
+function closeSheet(){
+  document.querySelector("[data-sheet]").classList.remove("open");
+  document.body.style.overflow="";
+  CUR=null; renderList();
+}
+function inp(field,label,opts={}){
+  const u=S.units[CUR];
+  return `<div class="field ${opts.full?"full":""}"><label for="f-${field}">${label}</label>
+    <input id="f-${field}" data-f="${field}" value="${esc(u[field])}" ${opts.text?"":'inputmode="decimal"'} ${opts.type?`type="${opts.type}"`:""} placeholder="${esc(opts.ph||"")}" autocomplete="off">
+    ${opts.hint?`<div class="hint" ${opts.hintKey?`data-hint="${opts.hintKey}"`:""}>${opts.hint}</div>`:""}</div>`;
+}
+function renderSheet(){
+  const d = BY_CODE[CUR], u = S.units[CUR];
+  document.querySelector("[data-sheet-title]").textContent = `${CUR} · อาคาร ${d.bldg}`;
+  const pend = `<span class="pending">รอยืนยัน</span>`;
+  let segHTML = "";
+  if(d.transition){
+    segHTML = `<h3>ช่วงเปลี่ยนขนาดท่อ (สำหรับ Pressure Loss)</h3>
+      <div class="notice" style="margin-bottom:8px">เครื่องนี้มีช่วงเปลี่ยนขนาดท่อ — ผล Pressure Loss รวมจะแสดงเมื่อกรอกขนาดและความยาว <b>ครบทุกช่วง</b> เท่านั้น</div>
+      <table class="seg-tbl"><thead><tr><th>ช่วง</th><th>กว้าง (mm)</th><th>สูง (mm)</th><th>ยาว (m)</th><th></th></tr></thead><tbody>
+      ${u.segs.map((s,i)=>`<tr><td>${i+1}</td>
+        <td><input inputmode="decimal" data-seg="${i}" data-k="w" value="${esc(s.w)}"></td>
+        <td><input inputmode="decimal" data-seg="${i}" data-k="h" value="${esc(s.h)}"></td>
+        <td><input inputmode="decimal" data-seg="${i}" data-k="l" value="${esc(s.l)}"></td>
+        <td><button class="btn small danger" data-act="seg-del" data-i="${i}" aria-label="ลบช่วง">✕</button></td></tr>`).join("")}
+      </tbody></table>
+      <div class="row-btns" style="margin-top:8px"><button class="btn small" data-act="seg-add">+ เพิ่มช่วง</button></div>`;
+  }
+  document.querySelector("[data-sheet-body]").innerHTML = `
+    <div class="card">
+      <h2>ข้อมูลตามแบบ</h2>
+      <table class="design-tbl">
+        <tr><td>ขนาดท่อตามแบบ</td><td>${d.dW?dimTxt(d.dW,d.dH)+" mm":pend}</td></tr>
+        <tr><td>พื้นที่ตามแบบ</td><td>${d.dArea!=null?fmt(d.dArea,4)+" m²":"–"}</td></tr>
+        <tr><td>ระยะท่อตามแบบ</td><td>${d.dLen!=null?fmt(d.dLen)+" m":pend}${d.transition?' <span class="muted">(มีช่วงเปลี่ยนขนาด)</span>':""}</td></tr>
+        <tr><td>พิกัด (Nameplate)</td><td class="num">${fmt(d.np)} CFM</td></tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>ขนาดท่อ ณ หน้างาน</h2>
+      <div class="fgrid">
+        ${inp("w","ความกว้างหน้าตัดท่อ (mm)",{ph:d.dW?`ตามแบบ ${d.dW}`:"วัดหน้างาน"})}
+        ${inp("h","ความสูงหน้าตัดท่อ (mm)",{ph:d.dH?`ตามแบบ ${d.dH}`:"วัดหน้างาน"})}
+        ${inp("area","พื้นที่หน้าตัดท่อจริง (m²) — กรอกโดยตรงได้",{full:true,ph:"เว้นว่าง = ใช้ กว้าง×สูง",hint:"",hintKey:"area"})}
+        ${inp("len","ความยาวท่อ (m)",{full:true,ph:"รอยืนยัน",hint:d.dLen!=null?`ตามแบบ ${d.dLen} m — แก้ไขได้`:"ตามแบบ: รอยืนยัน — กรอกเมื่อทราบระยะจริง"})}
+      </div>
+      <div class="row-btns" style="margin-top:8px">
+        ${d.dW?`<button class="btn small" data-act="use-design">ใช้ขนาดตามแบบ ${dimTxt(d.dW,d.dH)}</button>`:""}
+        ${d.dLen!=null?`<button class="btn small" data-act="use-len">ใช้ระยะตามแบบ ${d.dLen} m</button>`:""}
+      </div>
+      ${segHTML}
+    </div>
+
+    <div class="card">
+      <h2>ผลตรวจวัด</h2>
+      <div class="fgrid">
+        ${inp("v1","ความเร็วลมจุดที่ 1 (m/s)")}
+        ${inp("v2","ความเร็วลมจุดที่ 2 (m/s)")}
+        ${inp("v3","ความเร็วลมจุดที่ 3 (m/s)")}
+        ${inp("sp","Static Pressure วัดจริง (Pa)")}
+        ${inp("loc","ตำแหน่งตรวจวัด",{full:true,text:true,ph:"เช่น ท่อดูดหน้าพัดลม ห่างข้องอ 2 ม."})}
+        ${inp("testDate","วันที่ตรวจวัด",{type:"date",text:true})}
+        ${inp("oldCfm","CFM เดิม (ผลทดสอบครั้งก่อน)",{ph:"ยังไม่ได้บันทึก",hint:"กรอกจากรายงานเดิม — เว้นว่างหากยังไม่มีข้อมูล"})}
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>ผลคำนวณอัตโนมัติ</h2>
+      <div data-results></div>
+    </div>
+
+    <div class="card">
+      <h2>Duct Pressure Loss (แยกจาก Actual CFM)</h2>
+      <div data-pl></div>
+    </div>
+
+    <div class="card">
+      <h2>ภาพถ่ายผลตรวจวัด</h2>
+      <div class="photos">${PHOTO_SLOTS.map(([k,t])=>`<label class="ph" data-ph="${k}"><span>📷 ${t}<br><small>แตะเพื่อถ่าย/เลือกภาพ</small></span><input type="file" accept="image/*" capture="environment" hidden data-photo="${k}"></label>`).join("")}</div>
+    </div>
+
+    <div class="card">
+      <h2>หมายเหตุ</h2>
+      <div class="field"><textarea data-f="note" placeholder="สภาพหน้างาน ข้อจำกัดการวัด ข้อมูลที่รอยืนยัน ฯลฯ">${esc(u.note)}</textarea></div>
+    </div>
+
+    <div class="row-btns" style="justify-content:space-between">
+      <button class="btn" data-act="prev">‹ เครื่องก่อนหน้า</button>
+      <button class="btn primary" data-act="next">เครื่องถัดไป ›</button>
+    </div>`;
+  renderResults();
+  loadPhotos();
+}
+
+function resBox(k,v,unit="",wide=false){
+  const na = v==null || v==="—";
+  return `<div class="res ${wide?"wide":""} ${na?"na":""}"><div class="k">${k}</div><div class="v num">${na?"—":v} ${!na&&unit?`<small>${unit}</small>`:""}</div></div>`;
+}
+function renderResults(){
+  if(!CUR) return;
+  const r = calc(CUR);
+  // area hint + invalid flags
+  const ah = document.querySelector('[data-hint="area"]');
+  if(ah) ah.textContent = r.areaWH!=null ? `กว้าง×สูง = ${fmt(r.areaWH,4)} m²${r.areaIn!=null?" (ไม่ใช้ เพราะกรอกพื้นที่โดยตรง)":""}` : "กรอกกว้าง×สูง หรือกรอกพื้นที่โดยตรง";
+  document.querySelectorAll("[data-f]").forEach(el=>{
+    const k=el.dataset.f; if(["loc","note","testDate"].includes(k)) return;
+    const v=el.value.trim(); el.classList.toggle("invalid", v!=="" && (num(v)===null || num(v)<0));
+  });
+  const st = STATUS[r.status];
+  let h = `<div class="results">
+    <div class="status-big ${st.c}"><span>สถานะคัดกรอง</span><span>${st.t}${r.pct!=null?` · ${fmt(r.pct,1)}%`:""}</span></div>
+    ${resBox("พื้นที่หน้าตัดที่ใช้",r.area!=null?fmt(r.area,4):null,"m²")}
+    ${resBox("ความเร็วลมเฉลี่ย V̄",r.vAvg!=null?fmt(r.vAvg,2):null,"m/s")}
+    ${resBox("Airflow",r.q!=null?fmt(r.q,3):null,"m³/s")}
+    ${resBox("Airflow",r.ls!=null?fmt(r.ls,0):null,"L/s")}
+    ${resBox("Airflow",r.m3h!=null?fmt(r.m3h,0):null,"m³/h")}
+    ${resBox("Actual CFM",r.cfm!=null?fmt(r.cfm,0):null,"CFM")}
+    ${resBox("ประสิทธิภาพเทียบพิกัด",r.pct!=null?fmt(r.pct,1):null,"%")}
+    ${resBox("ผลต่างจากพิกัด",r.diffNp!=null?sgn(r.diffNp,0):null,"CFM")}
+    ${resBox("ความเร็วลมเป้าหมาย",r.vTarget!=null?fmt(r.vTarget,2):null,"m/s")}
+    ${resBox("Nameplate",fmt(r.d.np),"CFM")}
+    ${resBox("CFM เดิม",r.oldCfm!=null?fmt(r.oldCfm):null,"CFM")}
+    ${resBox("เปลี่ยนแปลงจากเดิม",r.diffOld!=null?`${sgn(r.diffOld,0)} (${sgn(r.diffOldPct,1)}%)`:null,"CFM")}
+    ${r.missing.length?`<div class="missing">ยังไม่แสดงผล Airflow — ข้อมูลที่ต้องกรอก: ${r.missing.join(", ")}</div>`:""}
+    ${r.areaSrc?`<div class="missing">ที่มาพื้นที่: ${r.areaSrc}${r.vAvg!=null?` · ช่วงความเร็ว ${fmt(r.vMin,2)}–${fmt(r.vMax,2)} m/s`:""}</div>`:""}
+  </div>`;
+  document.querySelector("[data-results]").innerHTML = h;
+
+  let p = `<div class="results">`;
+  if(r.d.transition){
+    (r.segs||[]).forEach((s,i)=>{
+      p += resBox(`ช่วง ${i+1}: Dh / V / ΔP`, s.pl!=null?`${fmt(s.Dh,3)} m · ${fmt(s.V,2)} m/s · ${fmt(s.pl,1)}`:null, s.pl!=null?"Pa":"", true);
+    });
+  } else {
+    p += resBox("Hydraulic Diameter, Dh", r.Dh!=null?fmt(r.Dh,3):null,"m");
+    p += resBox("ความยาวท่อ L", r.L!=null?fmt(r.L,2):null,"m");
+  }
+  p += resBox("Pressure Loss ท่อตรง (คำนวณ)", r.pl!=null?fmt(r.pl,1):null,"Pa");
+  p += resBox("Static Pressure วัดจริง", r.sp!=null?fmt(r.sp,0):null,"Pa");
+  p += `<div class="missing">${esc(r.plNote)} · f = ${esc(S.asm.f)}, ρ = ${esc(S.asm.rho)} kg/m³ (สมมติฐาน แก้ได้ในแท็บตั้งค่า) — ไม่นำไปหักลด Actual CFM</div></div>`;
+  document.querySelector("[data-pl]").innerHTML = p;
+}
+
+/* photos */
+async function loadPhotos(){
+  const code = CUR;
+  for(const [k,t] of PHOTO_SLOTS){
+    let url=null; try{ url = await DB.get(`${code}|${k}`); }catch(e){}
+    if(code!==CUR) return;
+    const box = document.querySelector(`[data-ph="${k}"]`); if(!box) continue;
+    const input = box.querySelector("input");
+    box.innerHTML = url ? `<img src="${url}" alt="${t}"><span class="cap">${t}</span><button class="del" data-act="photo-del" data-k="${k}">ลบ</button>`
+                        : `<span>📷 ${t}<br><small>แตะเพื่อถ่าย/เลือกภาพ</small></span>`;
+    box.appendChild(input);
+  }
+}
+function compressImage(file, max=1400, q=0.78){
+  return new Promise((res,rej)=>{
+    const img = new Image(); const url = URL.createObjectURL(file);
+    img.onload = ()=>{ const s = Math.min(1, max/Math.max(img.width,img.height));
+      const c = document.createElement("canvas"); c.width=Math.round(img.width*s); c.height=Math.round(img.height*s);
+      c.getContext("2d").drawImage(img,0,0,c.width,c.height); URL.revokeObjectURL(url); res(c.toDataURL("image/jpeg",q)); };
+    img.onerror = ()=>{ URL.revokeObjectURL(url); rej(new Error("อ่านไฟล์ภาพไม่ได้")); };
+    img.src = url;
+  });
+}
+
+/* =====================================================================
+   7) REPORT
+   ===================================================================== */
+function bldgSummary(rows){
+  const out = {};
+  for(const b of [1,2,3,4]){
+    const rs = rows.filter(r=>r.d.bldg===b), m = rs.filter(r=>r.cfm!=null);
+    const sumAct = m.reduce((a,r)=>a+r.cfm,0), sumNpM = m.reduce((a,r)=>a+r.d.np,0);
+    out[b] = { n:rs.length, measured:m.length,
+      under:rs.filter(r=>r.status==="under").length, ok:rs.filter(r=>r.status==="ok").length,
+      over:rs.filter(r=>r.status==="over").length, na:rs.filter(r=>r.status==="na").length,
+      sumNp: rs.reduce((a,r)=>a+r.d.np,0), sumNpM, sumAct: m.length?sumAct:null,
+      ratio: m.length? sumAct/sumNpM*100 : null };
+  }
+  return out;
+}
+
+function chartSVG(rows, W=720){
+  const rowH = 30, top = 8, left = 64, right = 30;
+  const vals = rows.flatMap(r=>[r.d.np, r.oldCfm, r.cfm]).filter(v=>v!=null);
+  const maxV = Math.max(...vals)*1.06;
+  const step = (maxV>30000 || W<500) ? 10000 : 5000;
+  const xMax = Math.ceil(maxV/step)*step;
+  const plotW = W-left-right, H = top + rows.length*rowH + 26;
+  const x = v => left + v/xMax*plotW;
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="กราฟเปรียบเทียบปริมาณลมรายเครื่อง: Nameplate, CFM เดิม และ CFM ที่ตรวจวัดใหม่">`;
+  for(let v=0; v<=xMax; v+=step){
+    s += `<line x1="${x(v)}" x2="${x(v)}" y1="${top}" y2="${H-22}" stroke="#e3e9f2" stroke-width="1"/>`;
+    s += `<text x="${x(v)}" y="${H-8}" font-size="11" fill="#7a8798" text-anchor="middle">${v===0?"0":(v/1000)+"k"}</text>`;
+  }
+  let prevB = null;
+  rows.forEach((r,i)=>{
+    const y0 = top + i*rowH;
+    if(prevB!==null && r.d.bldg!==prevB) s += `<line x1="0" x2="${W}" y1="${y0}" y2="${y0}" stroke="#b6c6dc" stroke-dasharray="3 3"/>`;
+    prevB = r.d.bldg;
+    s += `<text x="${left-8}" y="${y0+rowH/2+4}" font-size="12" fill="#16202e" text-anchor="end" font-weight="600">${r.code}</text>`;
+    const bh = 9;
+    // old bar
+    if(r.oldCfm!=null) s += `<path d="${barPath(x(0), y0+5, x(r.oldCfm)-x(0), bh)}" fill="var(--series-old)"/>`;
+    // new bar
+    if(r.cfm!=null) s += `<path d="${barPath(x(0), y0+5+bh+2, x(r.cfm)-x(0), bh)}" fill="var(--series-new)"/>`;
+    if(r.cfm==null && r.oldCfm==null) s += `<text x="${x(0)+6}" y="${y0+rowH/2+4}" font-size="11" fill="#7a8798">รอผล</text>`;
+    else if(r.cfm!=null) s += `<text x="${x(r.cfm)+5}" y="${y0+5+bh+bh}" font-size="10.5" fill="#4d5b6e">${fmt(r.pct,0)}%</text>`;
+    // nameplate tick
+    s += `<line x1="${x(r.d.np)}" x2="${x(r.d.np)}" y1="${y0+2}" y2="${y0+rowH-3}" stroke="var(--series-np)" stroke-width="2.5" stroke-linecap="round"/>`;
+    s += `<rect x="0" y="${y0}" width="${W}" height="${rowH}" fill="transparent" data-tip="${r.code}" style="cursor:pointer"/>`;
+  });
+  s += `<line x1="${x(0)}" x2="${x(0)}" y1="${top}" y2="${H-22}" stroke="#7a8798"/>`;
+  return s + `</svg>`;
+}
+function barPath(x0,y,w,h){ // square at baseline, 4px rounded data-end
+  if(w<=0) return "";
+  const r = Math.min(4, w/2, h/2);
+  return `M${x0},${y}H${x0+w-r}Q${x0+w},${y} ${x0+w},${y+r}V${y+h-r}Q${x0+w},${y+h} ${x0+w-r},${y+h}H${x0}Z`;
+}
+
+async function renderReport(){
+  const rows = ORDER.map(calc);
+  const bs = bldgSummary(rows);
+  const P = S.project;
+  const tested = rows.filter(r=>r.cfm!=null);
+  const cnt = k => rows.filter(r=>r.status===k).length;
+  let h = `<div class="card">
+    <div class="rep-head"><div class="logo-box" data-logo></div>
+      <div><h2>รายงานผลตรวจวัดปริมาณลมใหม่ (Airflow Re-Test)</h2>
+      <div class="sub">ระบบ Smoke Exhaust Fan (SMF) · ${esc(P.project)} · จัดทำโดย 2NP Agency</div></div></div>
+    <div class="kv">
+      <div>วันที่ตรวจวัด: <b>${P.date?esc(P.date):"—"}</b></div>
+      <div>ผู้ตรวจวัด: <b>${P.inspector?esc(P.inspector):"—"}</b></div>
+      <div>เครื่องมือวัด: <b>${P.instrument?esc(P.instrument):"—"}</b></div>
+      <div>สอบเทียบเครื่องมือ: <b>${P.calDate?esc(P.calDate):"—"}</b></div>
+      <div>ตรวจแล้ว: <b>${tested.length} / ${rows.length} เครื่อง</b></div>
+      <div>สถานะ: ${chip("ok")} ${cnt("ok")} · ${chip("under")} ${cnt("under")} · ${chip("over")} ${cnt("over")} · ${chip("na")} ${cnt("na")}</div>
+    </div>
+    <div class="notice"><b>ข้อจำกัดของรายงาน:</b> การวัดความเร็วลม 3 จุดต่อเครื่องเป็น <b>การคัดกรองเบื้องต้น</b> ไม่ใช่การทดสอบ ปรับ และสมดุลระบบ (TAB) และไม่ใช่การรับรองสมรรถนะระบบระบายควันตามมาตรฐานใด ๆ
+      เกณฑ์ 90–110% เป็นเกณฑ์คัดกรองภายใน · ค่าที่ระบุ “รอยืนยัน/—” คือข้อมูลที่ยังไม่ทราบ ไม่มีการเติมตัวเลขทดแทน ·
+      Pressure Loss คำนวณจากสมการ Darcy-Weisbach เฉพาะท่อตรง (f = ${esc(S.asm.f)}, ρ = ${esc(S.asm.rho)} kg/m³ เป็นสมมติฐาน) แสดงแยก และไม่นำไปหักลดค่า Actual CFM</div>
+    ${P.remark?`<div class="muted" style="color:var(--ink-2)">หมายเหตุ: ${esc(P.remark)}</div>`:""}
+  </div>
+
+  <div class="card"><h2>สรุปผลแยกตามอาคาร</h2><div class="bsum">
+    ${[1,2,3,4].map(b=>{const x=bs[b]; return `<div class="bcard"><h4>อาคาร ${b}</h4>
+      <div class="line"><span>จำนวนเครื่อง / ตรวจแล้ว</span><b class="num">${x.n} / ${x.measured}</b></div>
+      <div class="line"><span>Nameplate รวม (ทุกเครื่อง)</span><b class="num">${fmt(x.sumNp)} CFM</b></div>
+      <div class="line"><span>Actual รวม (เครื่องที่ตรวจแล้ว)</span><b class="num">${x.sumAct!=null?fmt(x.sumAct)+" CFM":"—"}</b></div>
+      <div class="line"><span>Actual ÷ Nameplate (เฉพาะที่ตรวจ)</span><b class="num">${x.ratio!=null?fmt(x.ratio,1)+"%":"—"}</b></div>
+      <div class="chips">${x.ok?`<span class="chip st-ok">ในช่วง ${x.ok}</span>`:""}${x.under?`<span class="chip st-under">ต่ำ ${x.under}</span>`:""}${x.over?`<span class="chip st-over">สูง ${x.over}</span>`:""}${x.na?`<span class="chip st-na">รอผล ${x.na}</span>`:""}</div></div>`;}).join("")}
+  </div></div>
+
+  <div class="card"><h2>กราฟเปรียบเทียบปริมาณลมรายเครื่อง (CFM)</h2>
+    <div class="legend"><span><i style="background:var(--series-old)"></i>CFM เดิม</span><span><i style="background:var(--series-new)"></i>CFM ตรวจวัดใหม่ (ตัวเลข = % พิกัด)</span><span><i class="tick"></i>Nameplate</span></div>
+    <div class="chart-wrap" data-chart><div data-chart-svg></div><div class="tip" data-tipbox></div></div>
+  </div>
+
+  <div class="card page-break"><h2>ผลตรวจวัดและเปรียบเทียบรายเครื่อง</h2><div class="tbl-wrap"><table class="rep num">
+    <thead><tr><th>Asset</th><th>อาคาร</th><th>ขนาดท่อ<br>หน้างาน (mm)</th><th>พื้นที่<br>(m²)</th><th>ระยะท่อ<br>(m)</th>
+      <th>V̄<br>(m/s)</th><th>V เป้าหมาย<br>(m/s)</th><th>Nameplate<br>CFM</th><th>CFM<br>เดิม</th><th>CFM<br>ใหม่</th>
+      <th>ก่อน→หลัง<br>(CFM)</th><th>ก่อน→หลัง<br>(%)</th><th>ต่างจากพิกัด<br>(CFM)</th><th>% พิกัด</th>
+      <th>SP วัดจริง<br>(Pa)</th><th>ΔP ท่อตรง<br>คำนวณ (Pa)</th><th>สถานะ</th></tr></thead><tbody>
+    ${rows.map(r=>`<tr>
+      <td class="l"><b>${r.code}</b></td><td class="c">${r.d.bldg}</td>
+      <td class="c ${r.W&&r.H?"":"na"}">${r.W&&r.H?dimTxt(r.W,r.H):(r.areaIn!=null?"(กรอกพื้นที่)":(r.d.dW?"ยังไม่วัด":"รอยืนยัน"))}</td>
+      <td class="${r.area!=null?"":"na"}">${r.area!=null?fmt(r.area,4):"—"}</td>
+      <td class="${r.d.transition?(r.Ltot!=null?"":"na"):(r.L!=null?"":"na")}">${r.d.transition?(r.Ltot!=null?fmt(r.Ltot,1)+"*":"รอแยกช่วง"):(r.L!=null?fmt(r.L,1):"รอยืนยัน")}</td>
+      <td>${fmt(r.vAvg,2)}</td><td>${fmt(r.vTarget,2)}</td>
+      <td>${fmt(r.d.np)}</td><td class="${r.oldCfm!=null?"":"na"}">${fmt(r.oldCfm)}</td><td><b>${fmt(r.cfm)}</b></td>
+      <td class="${r.diffOld>0?"pos":r.diffOld<0?"neg":""}">${sgn(r.diffOld)}</td>
+      <td class="${r.diffOldPct>0?"pos":r.diffOldPct<0?"neg":""}">${r.diffOldPct!=null?sgn(r.diffOldPct,1)+"%":"—"}</td>
+      <td class="${r.diffNp>0?"pos":r.diffNp<0?"neg":""}">${sgn(r.diffNp)}</td>
+      <td>${r.pct!=null?fmt(r.pct,1)+"%":"—"}</td>
+      <td>${r.sp!=null?fmt(r.sp,0):"—"}</td>
+      <td class="${r.pl!=null?"":"na"}">${r.pl!=null?fmt(r.pl,1):(r.d.transition?"รอแยกช่วง":"—")}</td>
+      <td class="c">${chip(r.status)}</td></tr>`).join("")}
+    <tr class="sum"><td class="l" colspan="7">รวม (Actual เฉพาะเครื่องที่ตรวจแล้ว ${tested.length} เครื่อง)</td>
+      <td>${fmt(rows.reduce((a,r)=>a+r.d.np,0))}</td><td></td><td>${tested.length?fmt(tested.reduce((a,r)=>a+r.cfm,0)):"—"}</td>
+      <td colspan="7"></td></tr>
+    </tbody></table></div>
+    <div class="muted" style="margin-top:6px">ΔP ท่อตรง = Darcy-Weisbach (ไม่รวมข้อต่อ ข้องอ ดำเปอร์ และอุปกรณ์) ใช้ประกอบการพิจารณาเท่านั้น · * รวมความยาวทุกช่วงของท่อที่มีการเปลี่ยนขนาด · “ก่อน→หลัง” แสดงเมื่อบันทึก CFM เดิมแล้ว</div>
+  </div>
+
+  <div class="card"><h2>รายละเอียดการตรวจวัดรายเครื่อง</h2><div class="tbl-wrap"><table class="rep num">
+    <thead><tr><th>Asset</th><th>วันที่</th><th>ตำแหน่งตรวจวัด</th><th>V1</th><th>V2</th><th>V3</th><th>Q (m³/s)</th><th>L/s</th><th>m³/h</th><th>Dh (m)</th><th>หมายเหตุ Pressure Loss</th><th>หมายเหตุ</th></tr></thead><tbody>
+    ${rows.map(r=>`<tr><td class="l"><b>${r.code}</b></td><td class="c">${esc(r.u.testDate)||"—"}</td><td class="l" style="white-space:normal;min-width:140px">${esc(r.u.loc)||"—"}</td>
+      <td>${fmt(nonneg(r.u.v1),2)}</td><td>${fmt(nonneg(r.u.v2),2)}</td><td>${fmt(nonneg(r.u.v3),2)}</td>
+      <td>${fmt(r.q,3)}</td><td>${fmt(r.ls)}</td><td>${fmt(r.m3h)}</td><td>${r.d.transition?"แยกช่วง":fmt(r.Dh,3)}</td>
+      <td class="l" style="white-space:normal;min-width:160px">${esc(r.plNote)}</td><td class="l" style="white-space:normal;min-width:160px">${esc(r.u.note)||""}</td></tr>`).join("")}
+    </tbody></table></div></div>
+
+  <div data-appx></div>
+
+  <div class="card"><div class="sign"><div>ผู้ตรวจวัด</div><div>ผู้ตรวจสอบ</div><div>ผู้แทนเจ้าของโครงการ</div></div></div>`;
+  const host = document.querySelector("[data-report]");
+  host.innerHTML = h;
+  paintLogos();
+  LAST_ROWS = rows; drawChart();
+  bindChartTips(rows);
+  // photo appendix
+  if(document.querySelector("[data-photo-appx]").checked){
+    let keys=[]; try{ keys = await DB.keys(); }catch(e){}
+    const have = ORDER.filter(c=>PHOTO_SLOTS.some(([k])=>keys.includes(`${c}|${k}`)));
+    if(have.length){
+      let a = `<div class="card page-break"><h2>ภาคผนวก: ภาพถ่ายผลตรวจวัด</h2>`;
+      for(const c of have){
+        a += `<div class="appx-unit"><h4>${c}</h4><div class="photo-appx">`;
+        for(const [k,t] of PHOTO_SLOTS){ if(!keys.includes(`${c}|${k}`)) continue; const url = await DB.get(`${c}|${k}`);
+          a += `<figure><img src="${url}" alt="${c} ${t}"><figcaption>${c} · ${t}</figcaption></figure>`; }
+        a += `</div></div>`;
+      }
+      host.querySelector("[data-appx]").innerHTML = a + `</div>`;
+    }
+  }
+}
+let LAST_ROWS = null;
+function drawChart(printW){
+  const el = document.querySelector("[data-chart-svg]"); if(!el || !LAST_ROWS) return;
+  const W = printW || Math.max(340, Math.min(900, el.clientWidth || 720));
+  el.innerHTML = chartSVG(LAST_ROWS, W);
+}
+window.addEventListener("resize", ()=>{ clearTimeout(drawChart._t); drawChart._t = setTimeout(()=>drawChart(), 200); });
+window.addEventListener("afterprint", ()=>drawChart());
+function bindChartTips(rows){
+  const wrap = document.querySelector("[data-chart]"); if(!wrap) return;
+  const tip = wrap.querySelector("[data-tipbox]");
+  const by = Object.fromEntries(rows.map(r=>[r.code,r]));
+  const show = (e)=>{
+    const t = e.target.closest("[data-tip]"); if(!t){ tip.style.display="none"; return; }
+    const r = by[t.dataset.tip];
+    tip.innerHTML = `<div class="t">${r.code} · อาคาร ${r.d.bldg}</div>
+      <div class="r"><span><span class="sw" style="background:var(--series-np)"></span>Nameplate</span><b class="num">${fmt(r.d.np)}</b></div>
+      <div class="r"><span><span class="sw" style="background:var(--series-old)"></span>CFM เดิม</span><b class="num">${fmt(r.oldCfm)}</b></div>
+      <div class="r"><span><span class="sw" style="background:var(--series-new)"></span>CFM ใหม่</span><b class="num">${fmt(r.cfm)}</b></div>
+      <div class="r"><span>% พิกัด</span><b class="num">${r.pct!=null?fmt(r.pct,1)+"%":"—"}</b></div>
+      <div style="margin-top:4px">${chip(r.status)}</div>`;
+    tip.style.display="block";
+    const wb = wrap.getBoundingClientRect(), tb = t.getBoundingClientRect();
+    let left = (e.clientX ?? tb.left) - wb.left + 12; if(left + tip.offsetWidth > wb.width) left = wb.width - tip.offsetWidth - 4;
+    tip.style.left = Math.max(0,left)+"px"; tip.style.top = (tb.bottom - wb.top + 2)+"px";
+  };
+  wrap.addEventListener("pointermove", show);
+  wrap.addEventListener("click", show);
+  wrap.addEventListener("pointerleave", ()=>tip.style.display="none");
+}
+
+/* =====================================================================
+   8) EXCEL (.xlsx) — minimal writer, no external library
+   ===================================================================== */
+const CRC_T = (()=>{ const t=new Uint32Array(256); for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c = c&1 ? 0xEDB88320^(c>>>1) : c>>>1; t[n]=c>>>0; } return t; })();
+function crc32(b){ let c=0xFFFFFFFF; for(let i=0;i<b.length;i++) c = CRC_T[(c^b[i])&255]^(c>>>8); return (c^0xFFFFFFFF)>>>0; }
+function zipStore(files){
+  const enc = new TextEncoder(), parts=[], central=[]; let off=0;
+  for(const f of files){
+    const nm = enc.encode(f.name), data = typeof f.data==="string" ? enc.encode(f.data) : f.data, crc=crc32(data), sz=data.length;
+    const lh = new DataView(new ArrayBuffer(30));
+    lh.setUint32(0,0x04034b50,true); lh.setUint16(4,20,true); lh.setUint16(6,0x0800,true); lh.setUint16(8,0,true);
+    lh.setUint16(10,0,true); lh.setUint16(12,0x21,true); lh.setUint32(14,crc,true); lh.setUint32(18,sz,true); lh.setUint32(22,sz,true);
+    lh.setUint16(26,nm.length,true); lh.setUint16(28,0,true);
+    parts.push(new Uint8Array(lh.buffer), nm, data);
+    const ch = new DataView(new ArrayBuffer(46));
+    ch.setUint32(0,0x02014b50,true); ch.setUint16(4,20,true); ch.setUint16(6,20,true); ch.setUint16(8,0x0800,true); ch.setUint16(10,0,true);
+    ch.setUint16(12,0,true); ch.setUint16(14,0x21,true); ch.setUint32(16,crc,true); ch.setUint32(20,sz,true); ch.setUint32(24,sz,true);
+    ch.setUint16(28,nm.length,true); ch.setUint32(42,off,true);
+    central.push(new Uint8Array(ch.buffer), nm);
+    off += 30 + nm.length + sz;
+  }
+  const cd = central.reduce((a,b)=>a+b.length,0), end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0,0x06054b50,true); end.setUint16(8,files.length,true); end.setUint16(10,files.length,true); end.setUint32(12,cd,true); end.setUint32(16,off,true);
+  return new Blob([...parts,...central,new Uint8Array(end.buffer)],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+}
+const xe = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,"");
+function colL(i){ let s=""; i++; while(i){ const m=(i-1)%26; s=String.fromCharCode(65+m)+s; i=Math.floor((i-1)/26); } return s; }
+// cell: null | string | number | {v, s}
+// styles: 0 normal, 1 header, 2 title, 3 #,##0.00, 4 #,##0, 5 0.0000, 6 wrap text, 7 bold
+function sheetXML(rows, widths){
+  let x = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">`;
+  if(widths) x += `<cols>${widths.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join("")}</cols>`;
+  x += `<sheetData>`;
+  rows.forEach((row,ri)=>{
+    x += `<row r="${ri+1}">`;
+    row.forEach((c,ci)=>{
+      if(c===null||c===undefined||c==="") return;
+      const o = (typeof c==="object") ? c : {v:c};
+      const ref = colL(ci)+(ri+1), s = o.s ? ` s="${o.s}"` : "";
+      if(typeof o.v==="number" && Number.isFinite(o.v)) x += `<c r="${ref}"${s}><v>${o.v}</v></c>`;
+      else if(o.v!==null && o.v!==undefined && o.v!=="") x += `<c r="${ref}" t="inlineStr"${s}><is><t xml:space="preserve">${xe(o.v)}</t></is></c>`;
+    });
+    x += `</row>`;
+  });
+  return x + `</sheetData></worksheet>`;
+}
+function buildXlsx(sheets){
+  const n = sheets.length;
+  const files = [
+    {name:"[Content_Types].xml", data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("")}</Types>`},
+    {name:"_rels/.rels", data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`},
+    {name:"xl/workbook.xml", data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${sheets.map((s,i)=>`<sheet name="${xe(s.name)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join("")}</sheets></workbook>`},
+    {name:"xl/_rels/workbook.xml.rels", data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join("")}<Relationship Id="rId${n+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`},
+    {name:"xl/styles.xml", data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="0.0000"/></numFmts><fonts count="4"><font><sz val="11"/><name val="Tahoma"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Tahoma"/></font><font><b/><sz val="14"/><color rgb="FF0A2F6E"/><name val="Tahoma"/></font><font><b/><sz val="11"/><name val="Tahoma"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF0B3D91"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="8"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment wrapText="1" vertical="center" horizontal="center"/></xf><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="4" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="3" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf><xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`},
+    ...sheets.map((s,i)=>({name:`xl/worksheets/sheet${i+1}.xml`, data:sheetXML(s.rows, s.widths)})),
+  ];
+  return zipStore(files);
+}
+function exportXlsx(){
+  const rows = ORDER.map(calc), P = S.project, bs = bldgSummary(rows);
+  const N = (v,s=3)=> v==null ? null : {v, s};
+  const H = t => ({v:t, s:1});
+  const disc = [
+    ["หมายเหตุสำคัญ"].map(v=>({v,s:7})),
+    ["การวัดความเร็วลม 3 จุดต่อเครื่องเป็นการคัดกรองเบื้องต้น ไม่ใช่การทำ TAB และไม่ใช่การรับรองสมรรถนะระบบระบายควัน"],
+    ["เกณฑ์คัดกรองภายใน: <90% ต่ำกว่าพิกัด · 90–110% อยู่ในช่วงคัดกรอง · >110% สูงกว่าพิกัด · ข้อมูลไม่ครบ = รอผลตรวจวัด"],
+    [`Pressure Loss: Darcy-Weisbach ท่อตรงเท่านั้น, f = ${S.asm.f}, ρ = ${S.asm.rho} kg/m³ (สมมติฐาน) — แสดงแยกและไม่นำไปหักลด Actual CFM`],
+    ["ช่องว่าง = ข้อมูลยังไม่ทราบ/รอยืนยัน ไม่มีการเติมตัวเลขทดแทน"],
+  ];
+  // Sheet 1: units
+  const head = ["Asset Code","อาคาร","ขนาดท่อตามแบบ (mm)","พื้นที่ตามแบบ (m²)","ระยะท่อตามแบบ (m)","กว้างหน้างาน (mm)","สูงหน้างาน (mm)","พื้นที่ที่ใช้ (m²)","ที่มาพื้นที่","ความยาวท่อ (m)",
+    "V1 (m/s)","V2 (m/s)","V3 (m/s)","V เฉลี่ย (m/s)","V เป้าหมาย (m/s)","Q (m³/s)","Q (L/s)","Q (m³/h)","Nameplate CFM","CFM เดิม","Actual CFM",
+    "ผลต่างก่อน-หลัง (CFM)","ผลต่างก่อน-หลัง (%)","ผลต่างจากพิกัด (CFM)","% เทียบพิกัด","สถานะ","Static Pressure วัดจริง (Pa)","Dh (m)","Pressure Loss ท่อตรง (Pa)","หมายเหตุ Pressure Loss",
+    "วันที่ตรวจวัด","ตำแหน่งตรวจวัด","หมายเหตุ"];
+  const s1 = [
+    [{v:"ผลตรวจวัดปริมาณลมใหม่ (Airflow Re-Test) — Smoke Exhaust Fan",s:2}],
+    [`โครงการ: ${P.project}`],[`วันที่ตรวจวัด: ${P.date||"-"}   ผู้ตรวจวัด: ${P.inspector||"-"}   เครื่องมือ: ${P.instrument||"-"}   สอบเทียบ: ${P.calDate||"-"}`],
+    ["จัดทำโดย 2NP Agency"],[],
+    head.map(H),
+    ...rows.map(r=>[
+      r.code, r.d.bldg, r.d.dW?`${r.d.dW}×${r.d.dH}`:"รอยืนยัน", N(r.d.dArea,5), r.d.dLen!=null?N(r.d.dLen):"รอยืนยัน",
+      N(r.W,4), N(r.H,4), N(r.area,5), r.areaSrc||"", r.d.transition ? (r.Ltot!=null?N(r.Ltot):"รอแยกช่วง") : N(r.L),
+      N(nonneg(r.u.v1)), N(nonneg(r.u.v2)), N(nonneg(r.u.v3)), N(r.vAvg), N(r.vTarget), N(r.q,5), N(r.ls,4), N(r.m3h,4),
+      N(r.d.np,4), N(r.oldCfm,4), N(r.cfm,4), N(r.diffOld,4), N(r.diffOldPct), N(r.diffNp,4), N(r.pct), STATUS[r.status].t,
+      N(r.sp), r.d.transition?"แยกช่วง":N(r.Dh,5), N(r.pl), r.plNote, r.u.testDate, r.u.loc, r.u.note
+    ]),
+    [],
+    ...disc,
+  ];
+  // Sheet 2: building summary
+  const s2 = [
+    [{v:"สรุปผลแยกตามอาคาร",s:2}],[],
+    ["อาคาร","จำนวนเครื่อง","ตรวจแล้ว","อยู่ในช่วงคัดกรอง","ต่ำกว่าพิกัด","สูงกว่าพิกัด","รอผลตรวจวัด","Nameplate รวม (CFM)","Nameplate รวมเฉพาะที่ตรวจ (CFM)","Actual รวม (CFM)","Actual ÷ Nameplate (%)"].map(H),
+    ...[1,2,3,4].map(b=>{const x=bs[b]; return [`อาคาร ${b}`,x.n,x.measured,x.ok,x.under,x.over,x.na,N(x.sumNp,4),x.measured?N(x.sumNpM,4):null,N(x.sumAct,4),N(x.ratio)];}),
+    [],...disc,
+  ];
+  // Sheet 3: pressure loss segments (transition units)
+  const s3 = [[{v:"ช่วงเปลี่ยนขนาดท่อ (2F3-01, 2F3-02)",s:2}],[],
+    ["Asset","ช่วง","กว้าง (mm)","สูง (mm)","ยาว (m)","พื้นที่ (m²)","Dh (m)","V ช่วง = Q/A (m/s)","ΔP (Pa)"].map(H)];
+  rows.filter(r=>r.d.transition).forEach(r=>(r.segs||[]).forEach((s,i)=>s3.push([r.code,i+1,N(s.W,4),N(s.H,4),N(s.L),N(s.A,5),N(s.Dh,5),N(s.V),N(s.pl)])));
+  s3.push([],["ผลรวม Pressure Loss จะคำนวณเมื่อกรอกขนาดและความยาวครบทุกช่วงเท่านั้น"]);
+  // Sheet 4: assumptions
+  const s4 = [[{v:"สมมติฐานและสูตรคำนวณ",s:2}],[],
+    ["รายการ","ค่า","หมายเหตุ"].map(H),
+    ["Friction factor f", N(num(S.asm.f),5), "สมมติฐาน (ค่าเริ่มต้น 0.02)"],
+    ["ความหนาแน่นอากาศ ρ (kg/m³)", N(num(S.asm.rho),5), "สมมติฐาน (ค่าเริ่มต้น 1.204)"],
+    ["ตัวคูณ m³/s → CFM", N(K_CFM,3), ""],[],
+    ["พื้นที่ (m²) = W × H ÷ 1,000,000"],["V̄ = (V1+V2+V3) ÷ 3"],["Q (m³/s) = A × V̄ ; L/s = Q×1000 ; m³/h = Q×3600 ; CFM = Q×2118.88"],
+    ["% พิกัด = Actual ÷ Nameplate × 100 ; ผลต่าง = Actual − Nameplate"],["V เป้าหมาย = Nameplate ÷ (A × 2118.88)"],
+    ["Dh = 2WH ÷ (W+H) ; ΔP = f × (L/Dh) × (ρV²/2)"],[],...disc];
+  const blob = buildXlsx([
+    {name:"ผลรายเครื่อง", rows:s1, widths:[11,7,16,12,12,12,12,12,18,12,9,9,9,11,12,10,10,11,12,11,11,13,12,13,11,17,14,9,14,40,12,28,36]},
+    {name:"สรุปตามอาคาร", rows:s2, widths:[12,12,10,16,13,13,13,18,22,16,18]},
+    {name:"ช่วงเปลี่ยนขนาดท่อ", rows:s3, widths:[11,7,11,11,10,12,10,16,10]},
+    {name:"สมมติฐาน", rows:s4, widths:[44,14,34]},
+  ]);
+  download(blob, `AirflowReTest_SMF_AWC_${P.date||today()}.xlsx`);
+}
+function today(){ return new Date().toISOString().slice(0,10); }
+function download(blob,name){ const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},1500); }
+
+/* =====================================================================
+   9) SETTINGS
+   ===================================================================== */
+function renderSettings(){
+  document.querySelectorAll("[data-proj]").forEach(el=>el.value = S.project[el.dataset.proj] ?? "");
+  document.querySelectorAll("[data-asm]").forEach(el=>{ el.value = S.asm[el.dataset.asm] ?? ""; el.classList.toggle("invalid", pos(el.value)===null); });
+}
+
+/* =====================================================================
+   10) EVENTS
+   ===================================================================== */
+function showTab(t){
+  document.querySelectorAll("nav.tabs button").forEach(b=>b.setAttribute("aria-selected", b.dataset.tab===t));
+  document.querySelectorAll("section[data-view]").forEach(s=>s.hidden = s.dataset.view!==t);
+  if(t==="record"){ renderFilters(); renderList(); }
+  if(t==="report") renderReport();
+  if(t==="settings") renderSettings();
+  window.scrollTo(0,0);
+}
+document.addEventListener("click", async e=>{
+  const tab = e.target.closest("nav.tabs button"); if(tab) return showTab(tab.dataset.tab);
+  const fl = e.target.closest("[data-filter]"); if(fl){ FILTER = fl.dataset.filter; renderFilters(); renderList(); return; }
+  const op = e.target.closest("[data-open]"); if(op) return openSheet(op.dataset.open);
+  const a = e.target.closest("[data-act]"); if(!a) return;
+  const act = a.dataset.act;
+  if(act==="close") return closeSheet();
+  if(act==="prev"||act==="next"){ const i = ORDER.indexOf(CUR); const j = (i + (act==="next"?1:-1) + ORDER.length) % ORDER.length; openSheet(ORDER[j]); return; }
+  if(act==="use-design"){ const d=BY_CODE[CUR]; Object.assign(S.units[CUR],{w:String(d.dW),h:String(d.dH)}); save(); renderSheet(); return; }
+  if(act==="use-len"){ S.units[CUR].len = String(BY_CODE[CUR].dLen); save(); renderSheet(); return; }
+  if(act==="seg-add"){ S.units[CUR].segs.push({w:"",h:"",l:""}); save(); renderSheet(); return; }
+  if(act==="seg-del"){ if(S.units[CUR].segs.length<=1) return; S.units[CUR].segs.splice(Number(a.dataset.i),1); save(); renderSheet(); return; }
+  if(act==="photo-del"){ e.preventDefault(); e.stopPropagation(); if(!confirm("ลบภาพนี้?")) return; await DB.del(`${CUR}|${a.dataset.k}`); loadPhotos(); return; }
+  if(act==="pdf"){ await renderReport(); setTimeout(()=>window.print(), 300); return; }
+  if(act==="xlsx") return exportXlsx();
+  if(act==="asm-reset"){ S.asm = {...DEFAULT_ASM}; save(); renderSettings(); return; }
+  if(act==="logo-reset"){ await DB.del("logo"); LOGO_URL=null; paintLogos(); return; }
+  if(act==="backup"){
+    const photos = {}; for(const k of await DB.keys()) photos[k] = await DB.get(k);
+    download(new Blob([JSON.stringify({app:"awc-smf-airflow-retest",version:1,exported:new Date().toISOString(),state:S,files:photos})],{type:"application/json"}), `AirflowReTest_backup_${today()}.json`);
+    return;
+  }
+  if(act==="clear"){
+    if(!confirm("ล้างข้อมูลหน้างานทั้งหมดและภาพถ่าย? (ข้อมูลตามแบบจะยังอยู่) แนะนำให้ดาวน์โหลดไฟล์สำรองก่อน")) return;
+    const logo = LOGO_URL; S = blankState(); localStorage.setItem(LS_KEY, JSON.stringify(S)); await DB.clear(); if(logo) await DB.set("logo",logo);
+    renderSettings(); flashSaved("ล้างข้อมูลแล้ว"); return;
+  }
+});
+document.addEventListener("input", e=>{
+  const el = e.target;
+  if(el.dataset.f && CUR){ S.units[CUR][el.dataset.f] = el.value; save(); renderResults(); return; }
+  if(el.dataset.seg!==undefined && CUR){ S.units[CUR].segs[Number(el.dataset.seg)][el.dataset.k] = el.value; save(); renderResults(); return; }
+  if(el.dataset.proj){ S.project[el.dataset.proj] = el.value; save(); return; }
+  if(el.dataset.asm){ S.asm[el.dataset.asm] = el.value; el.classList.toggle("invalid", pos(el.value)===null); save(); return; }
+});
+document.addEventListener("change", async e=>{
+  const el = e.target;
+  if(el.dataset.photo && el.files[0] && CUR){
+    try{ const url = await compressImage(el.files[0]); await DB.set(`${CUR}|${el.dataset.photo}`, url); flashSaved("บันทึกภาพแล้ว"); loadPhotos(); }
+    catch(err){ alert(err.message); }
+    el.value=""; return;
+  }
+  if(el.matches("[data-logo-input]") && el.files[0]){
+    const f = el.files[0];
+    const url = f.type==="image/svg+xml" ? await new Promise(r=>{const fr=new FileReader(); fr.onload=()=>r(fr.result); fr.readAsDataURL(f);}) : await compressImage(f, 600, 0.92);
+    await DB.set("logo", url); LOGO_URL = url; paintLogos(); el.value=""; flashSaved("อัปโหลดโลโก้แล้ว"); return;
+  }
+  if(el.matches("[data-import]") && el.files[0]){
+    try{
+      const j = JSON.parse(await el.files[0].text());
+      if(j.app!=="awc-smf-airflow-retest" || !j.state) throw new Error("ไฟล์ไม่ใช่ไฟล์สำรองของระบบนี้");
+      if(!confirm("นำเข้าไฟล์สำรองจะเขียนทับข้อมูลในเครื่องนี้ ดำเนินการต่อ?")) return;
+      localStorage.setItem(LS_KEY, JSON.stringify(j.state));
+      await DB.clear(); for(const [k,v] of Object.entries(j.files||{})) await DB.set(k,v);
+      location.reload();
+    }catch(err){ alert("นำเข้าไม่สำเร็จ: "+err.message); }
+    el.value=""; return;
+  }
+  if(el.matches("[data-photo-appx]")) renderReport();
+});
+document.addEventListener("keydown", e=>{ if(e.key==="Escape" && CUR) closeSheet(); });
+window.addEventListener("beforeprint", ()=>{ if(CUR) closeSheet(); drawChart(1000); });
+
+/* init */
+loadLogo();
+showTab("record");
+</script>
+</body>
+</html>
